@@ -2,7 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { classify, classifyInFunction } from './support/parse';
 
-// docs/classification_spec.md に記載した分類仕様を検証する。
+// docs/spec.md の「分類ルール」に記載した分類仕様を検証する。
 // テスト名末尾の (vX.Y.Z) は、その挙動が確定したバージョンを表す。
 describe('出力（書き込み）の分類', () => {
     test('代入の左辺は出力 (v1.0.0)', async () => {

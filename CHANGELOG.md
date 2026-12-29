@@ -3,6 +3,13 @@
 本プロジェクトの変更を、バージョンごとに記録する。
 形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に基づき、バージョン番号は [セマンティックバージョニング](https://semver.org/lang/ja/) に従う。
 
+## [3.1.19] - 2026-12-30
+
+### 変更
+
+- 分類のテスト（`test/classifier.test.ts`）の冒頭コメントが、v3.1.15 で `docs/spec.md` に統合した `docs/classification_spec.md` を参照したままだったので、`docs/spec.md` の「分類ルール」を指すように直した
+- 拡張機能の動作に変更はない
+
 ## [3.1.18] - 2026-12-30
 
 ### 変更

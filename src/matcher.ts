@@ -28,6 +28,9 @@ function escapeRegExp(str: string): string {
  */
 const WORD_CHAR = '[\\p{L}\\p{N}\\p{M}_]';
 
+// 1文字が単語文字かを判定する正規表現。検索語に依存しないため使い回す（g フラグ無しで状態を持たない）
+const WORD_CHAR_RE = new RegExp(`^${WORD_CHAR}$`, 'u');
+
 /**
  * 単語全体一致用の正規表現を組み立てる。
  * `\b` と同じ「単語文字と非単語文字の境界」という意味を保ったまま、
@@ -35,7 +38,7 @@ const WORD_CHAR = '[\\p{L}\\p{N}\\p{M}_]';
  * これにより VS Code の検索（ripgrep）の単語一致と同じ結果になる。
  */
 function buildWholeWordRegex(query: string): RegExp {
-    const isWordChar = (char: string): boolean => new RegExp(`^${WORD_CHAR}$`, 'u').test(char);
+    const isWordChar = (char: string): boolean => WORD_CHAR_RE.test(char);
 
     // 検索語の先頭が単語文字なら直前は非単語文字、非単語文字なら直前は単語文字であること
     const prefix = isWordChar(query[0]) ? `(?<!${WORD_CHAR})` : `(?<=${WORD_CHAR})`;
@@ -58,12 +61,10 @@ function collectOffsets(content: string, query: string, matchWholeWord: boolean)
     if (matchWholeWord) {
         const regex = buildWholeWordRegex(query);
         let match: RegExpExecArray | null;
+        // 検索語は空でなく（54行目で除外済み）、正規表現も先読み・後読み以外は検索語そのものなので、
+        // 一致の長さは必ず1以上になる（空文字一致による無限ループは起こらない）
         while ((match = regex.exec(content)) !== null) {
             offsets.push(match.index);
-            // 空文字に一致した場合の無限ループを防止
-            if (match[0].length === 0) {
-                regex.lastIndex++;
-            }
         }
     } else {
         let idx = content.indexOf(query);

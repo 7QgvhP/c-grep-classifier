@@ -8,6 +8,20 @@ import { RESULT_LANGUAGE_ID, RESULT_SCHEME, RESULT_URI, ResultDocumentProvider, 
 import { CATEGORIES, DETAILS, GrepMatch, GrepMatchSerializable } from './types';
 
 /**
+ * VS Code のエンコーディング形式名から、TextDecoder が認識できる名前への対応表。
+ * ここに無い名前は、そのまま TextDecoder へ渡す。
+ */
+const ENCODING_ALIASES: Record<string, string> = {
+    'utf8': 'utf-8',
+    'shiftjis': 'shift_jis',
+    'eucjp': 'euc-jp',
+    'utf16le': 'utf-16le',
+    'utf16be': 'utf-16be',
+    'iso2022jp': 'iso-2022-jp',
+    'cp1252': 'windows-1252'
+};
+
+/**
  * 一致箇所をエディタで開き、選択とハイライトを適用する。
  * サイドバーからの遷移と検索結果ドキュメントからの遷移で共通して使用する。
  */
@@ -82,20 +96,23 @@ class GrepWebviewViewProvider implements vscode.WebviewViewProvider {
 
     // 選択テキストによる検索をトリガーするメソッド
     public searchForSelection(query: string) {
-        if (this._view) {
-            this._view.show(true);
-            if (this._isReady) {
-                // Webviewの準備ができている場合はクエリを送信して検索実行
-                this._view.webview.postMessage({ type: 'setQueryAndSearch', query });
-            } else {
-                // 準備ができていない場合はペンディングとして保持
-                this._pendingQuery = query;
-            }
-        } else {
-            // ビューがまだ作成されていない場合はペンディングとして保持し、フォーカスを要求
+        // ビューがまだ作成されていない場合はペンディングとして保持し、フォーカスを要求
+        if (!this._view) {
             this._pendingQuery = query;
             vscode.commands.executeCommand('cGrepClassifierView.focus');
+            return;
         }
+
+        this._view.show(true);
+
+        // 準備ができていない場合はペンディングとして保持
+        if (!this._isReady) {
+            this._pendingQuery = query;
+            return;
+        }
+
+        // Webviewの準備ができている場合はクエリを送信して検索実行
+        this._view.webview.postMessage({ type: 'setQueryAndSearch', query });
     }
 
     public resolveWebviewView(
@@ -172,24 +189,10 @@ class GrepWebviewViewProvider implements vscode.WebviewViewProvider {
         });
     }
 
-    // VS Codeのエンコーディング形式名から TextDecoder が認識できる名前に変換する
-    private _getNormalizedEncoding(vscodeEncoding: string): string {
-        const map: Record<string, string> = {
-            'utf8': 'utf-8',
-            'shiftjis': 'shift_jis',
-            'eucjp': 'euc-jp',
-            'utf16le': 'utf-16le',
-            'utf16be': 'utf-16be',
-            'iso2022jp': 'iso-2022-jp',
-            'cp1252': 'windows-1252'
-        };
-        return map[vscodeEncoding.toLowerCase()] || vscodeEncoding;
-    }
-
     // 対象ファイルの文字コード設定（files.encoding）に対応するデコーダを取得する
     private _getDecoderFor(file: vscode.Uri): TextDecoder {
         const vscodeEncoding = vscode.workspace.getConfiguration('files', file).get<string>('encoding') || 'utf8';
-        const encoding = this._getNormalizedEncoding(vscodeEncoding);
+        const encoding = ENCODING_ALIASES[vscodeEncoding.toLowerCase()] || vscodeEncoding;
 
         let decoder = this._decoderCache.get(encoding);
         if (!decoder) {
@@ -205,8 +208,9 @@ class GrepWebviewViewProvider implements vscode.WebviewViewProvider {
      * ディスク上の内容ではなくエディタ側の内容を優先する。
      */
     private async _getFileContent(file: vscode.Uri): Promise<string> {
+        const fileKey = file.toString();
         const dirtyDocument = vscode.workspace.textDocuments.find(
-            doc => doc.isDirty && doc.uri.toString() === file.toString()
+            doc => doc.isDirty && doc.uri.toString() === fileKey
         );
         if (dirtyDocument) {
             return dirtyDocument.getText();
@@ -274,13 +278,12 @@ class GrepWebviewViewProvider implements vscode.WebviewViewProvider {
             return [];
         }
 
-        const allMatches: GrepMatch[] = [];
-
-        await vscode.window.withProgress({
+        return vscode.window.withProgress({
             location: vscode.ProgressLocation.Notification,
             title: "C言語ファイルを分析中...",
             cancellable: false
         }, async () => {
+            const allMatches: GrepMatch[] = [];
             const { include, exclude } = this._getSearchPatterns();
             const files = await vscode.workspace.findFiles(include, exclude);
             for (const file of files) {
@@ -290,9 +293,8 @@ class GrepWebviewViewProvider implements vscode.WebviewViewProvider {
                     console.error(`ファイルの解析に失敗しました: ${file.fsPath}`, err);
                 }
             }
+            return allMatches;
         });
-
-        return allMatches;
     }
 
     // Webviewに表示するHTMLを構築（media配下のテンプレートを読み込みプレースホルダを置換）

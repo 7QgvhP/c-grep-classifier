@@ -290,6 +290,8 @@ switch (hoge) { }    // hoge → 入力
 case hoge: break;    // hoge → 入力
 ```
 
+`switch` の評価対象や `case` のラベル値として参照されている場合。
+
 
 ##### パターン8: 宣言・定義の中で値として参照されている箇所
 
@@ -309,8 +311,6 @@ enum e { X = hoge };        // hoge → 入力（enum定数の初期値）
 
 > [!NOTE]
 > マクロの右辺は `preproc_arg` という1つのトークンとして解析されるため、内部の構文（条件式なのか演算なのか）までは判別できない。そのためサブ分類は一律「参照」となる。
-
-`switch` の評価対象や `case` のラベル値として参照されている場合。
 
 
 #### 2.3 定義（📝 宣言・定義）
@@ -464,7 +464,7 @@ C言語ではファイルスコープに式文は存在し得ないため、**�
 ```c
 #ifndef HOGO_H
 #define HOGO_H
-GLOBAL SBYTE deftmp_real_es;   // hoge → 定義（expression_statement > preproc_ifdef > translation_unit）
+GLOBAL SBYTE hoge;   // hoge → 定義（expression_statement > preproc_ifdef > translation_unit）
 #endif
 ```
 

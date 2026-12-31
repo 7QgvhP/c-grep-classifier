@@ -26,7 +26,7 @@ flowchart LR
 | `src/types.ts` | 型定義と、カテゴリ・サブ分類の定義 |
 | `media/webview.html`、`main.js`、`main.css` | Webview の画面（CSP: `default-src 'none'`、スクリプトは nonce 付きのみ） |
 | `media/icon.svg` | アクティビティバーのアイコン |
-| `bin/tree-sitter.wasm`、`bin/tree-sitter-c.wasm` | tree-sitter 本体と C 言語パーサー |
+| `bin/tree-sitter.wasm`、`bin/tree-sitter-c.wasm` | tree-sitter 本体と C言語パーサー |
 | `test/` | `node:test` によるテスト。`test_data/` はテスト用の C ソース |
 
 ## データの流れ
@@ -58,5 +58,5 @@ sequenceDiagram
 | 依存 | 用途 |
 |---|---|
 | `web-tree-sitter`（実行時の唯一の依存） | C ソースの構文解析（[ADR 0002](adr/0002-use-tree-sitter-for-parsing.md)） |
-| `bin/*.wasm` | tree-sitter 本体と C 言語パーサー。バイナリとして直接読み込む（[ADR 0003](adr/0003-load-wasm-as-binary.md)） |
+| `bin/*.wasm` | tree-sitter 本体と C言語パーサー。バイナリとして直接読み込む（[ADR 0003](adr/0003-load-wasm-as-binary.md)） |
 | 開発用: TypeScript、`@types/vscode`、`@types/node` | ビルドと型 |

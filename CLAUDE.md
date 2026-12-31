@@ -46,5 +46,5 @@ npm run compile   # TypeScript のビルド（out/ へ出力）
 - バージョンを上げるとき → `CHANGELOG.md` に新しいバージョンの節（`## [X.Y.Z] - YYYY-MM-DD`）を追加し、「バージョンの記録場所」のファイルをすべて同じコミットで更新する
 
 ## 注意事項
-- `bin/*.wasm` は、ABI 14 互換の C 言語パーサー。差し替えるとパーサーの初期化に失敗することがある（[ADR 0003](docs/adr/0003-load-wasm-as-binary.md)）。
+- `bin/*.wasm` は、ABI 14 互換の C言語パーサー。差し替えるとパーサーの初期化に失敗することがある（[ADR 0003](docs/adr/0003-load-wasm-as-binary.md)）。
 - `.vscodeignore` で、`CLAUDE.md`、`docs/**`、`.github/**`、`src/**`、`test/**`、`test_data/**` などの配布物に不要なファイルを除外している。
